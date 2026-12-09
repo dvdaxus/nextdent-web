@@ -1,0 +1,43 @@
+---
+import { waLink } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+---
+<a href={waLink()} target="_blank" rel="noopener" class="wa-fab">
+  <Icon name="whatsapp" size={30} />
+  <span class="sr-only">Escríbenos por WhatsApp (se abre en una pestaña nueva)</span>
+</a>
+
+<style>
+  /* Visible sin JS. Con JS se retira mientras la portada (que ya tiene su botón) está en pantalla. */
+  .wa-fab {
+    position: fixed; z-index: var(--z-sticky, 200);
+    right: max(var(--space-md), env(safe-area-inset-right));
+    bottom: max(var(--space-md), env(safe-area-inset-bottom));
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 56px; height: 56px; border-radius: var(--radius-pill);
+    background: var(--color-wa); color: var(--color-on-night); box-shadow: var(--shadow-card);
+    transition: transform var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out);
+  }
+  .wa-fab:hover { transform: translateY(-2px); }
+  .wa-fab:active { transform: translateY(0); }
+  /* Pulso discreto: 4 repeticiones espaciadas y se detiene; nunca tras el primer clic. */
+  @media (prefers-reduced-motion: no-preference) {
+    .wa-fab:not([data-clicked])::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      box-shadow: 0 0 0 0 var(--color-wa); animation: wa-pulse 6s var(--ease-out) 3s 4;
+    }
+  }
+  @keyframes wa-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-wa) 55%, transparent); }
+    20%, 100% { box-shadow: 0 0 0 14px color-mix(in oklab, var(--color-wa) 0%, transparent); }
+  }
+</style>
+
+<script>
+  const fab = document.querySelector<HTMLElement>('.wa-fab');
+  const hero = document.getElementById('portada');
+  if (fab) {
+    fab.addEventListener('click', () => fab.setAttribute('data-clicked', ''), { once: true });
+    if (hero) new IntersectionObserver(([e]) => fab.toggleAttribute('data-away', e.isIntersecting), { threshold: 0.35 }).observe(hero);
+  }
+</script>

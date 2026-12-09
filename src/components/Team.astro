@@ -1,0 +1,57 @@
+---
+import equipo from '../assets/img/equipo.png';
+import equipoDepth from '../assets/img/equipo.depth.png';
+import { site } from '../data/site';
+import DepthPhoto from './DepthPhoto.astro';
+const { lead } = site.team;
+---
+<section id="nosotras" aria-labelledby="nosotras-title" class="section bg-paper-2">
+  <div class="container-site team-grid">
+    <figure class="team-figure" data-reveal>
+      <DepthPhoto
+        src={equipo}
+        depth={equipoDepth}
+        alt="Las tres profesionales de Next Dent, con uniforme azul y brazos cruzados, sonríen frente a la pared con el logo del consultorio."
+        widths={[360, 442]}
+        sizes="(min-width: 48rem) 442px, calc(100vw - 2rem)"
+        class="team-photo"
+        imgClass="aspect-[442/355]"
+        strength={0.022}
+        focus={0.3}
+      />
+      <figcaption class="meta mt-[var(--space-sm)]">El equipo de Next Dent en su consultorio de Chacarilla.</figcaption>
+    </figure>
+
+    <div>
+      <h2 id="nosotras-title" class="h-section text-ink" data-reveal>Atención cercana, con calidez y calidad</h2>
+      <blockquote class="team-quote" data-reveal>
+        <p class="lema">“Una sonrisa sana comienza con nosotras.”</p>
+      </blockquote>
+      <p class="lede" data-reveal>Te atendemos en un espacio pensado para que te sientas en confianza y, cuando tu caso lo permite, realizamos varios tratamientos en una sola cita.</p>
+
+      <div class="team-lead" data-reveal>
+        <h3 class="h-title text-ink">{lead.name}</h3>
+        <p class="font-semibold text-link">{lead.role}</p>
+        <p class="mt-[var(--space-sm)] text-muted">{lead.bio}</p>
+        <div class="mt-[var(--space-md)] flex flex-wrap gap-[var(--space-xs)]">
+          {!lead.cop && <span class="placeholder-tag">COP por confirmar</span>}
+          {site.team.membersPending && <span class="placeholder-tag">Nombres y cargos del equipo por confirmar</span>}
+          {!site.testimonials.length && <span class="placeholder-tag">Testimonios de pacientes: próximamente</span>}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .team-grid { display: grid; gap: var(--space-2xl) var(--gap-columns); align-items: center; }
+  .team-figure { margin: 0; max-width: 442px; }
+  .team-photo { border-radius: var(--radius-card); background: var(--color-paper-3); aspect-ratio: 442 / 355; }
+  .team-quote { margin-block: var(--space-xl); padding-left: var(--space-lg); border-left: 2px solid var(--color-stroke); }
+  .team-quote p { font-size: clamp(1.5rem, 1.4vw + 1rem, 2rem); line-height: 1.25; color: var(--color-ink); }
+  .team-lead { margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--color-rule); }
+  @media (min-width: 64rem) {
+    .team-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl) var(--space-3xl); }
+    .team-figure { justify-self: start; }
+  }
+</style>

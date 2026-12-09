@@ -1,0 +1,126 @@
+---
+import { withBase } from '../../lib/url';
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { services, site, type Service } from '../../data/site';
+import { waLink } from '../../lib/whatsapp';
+
+export const getStaticPaths = (() =>
+  services.map((service) => ({ params: { slug: service.slug }, props: { service } }))) satisfies GetStaticPaths;
+
+interface Props { service: Service }
+const { service } = Astro.props;
+const others = services.filter((s) => s.slug !== service.slug).slice(0, 3);
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Servicios', item: new URL(withBase('/#servicios'), Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: service.name, item: new URL(withBase(`/servicios/${service.slug}`), Astro.site).href },
+  ],
+};
+import { Picture } from 'astro:assets';
+import { flyersFor } from '../../data/flyers';
+const serviceFlyers = flyersFor(service.slug);
+---
+<Base
+  title={`${service.name} en Surco`}
+  description={`${service.name} en Next Dent, Chacarilla, Surco. ${service.short} Agenda tu cita por WhatsApp al ${site.contact.phoneDisplay}.`}
+  jsonLd={[breadcrumb]}
+>
+  <section aria-labelledby="svc-title" class="svc-hero on-night">
+    <div class="container-site svc-hero-inner">
+      <nav aria-label="Migas de pan">
+        <ol class="crumbs">
+          <li><a href={withBase('/')}>Inicio</a></li>
+          <li aria-hidden="true"><Icon name="chevron-right" size={14} /></li>
+          <li><a href={withBase('/#servicios')}>Servicios</a></li>
+          <li aria-hidden="true"><Icon name="chevron-right" size={14} /></li>
+          <li><span aria-current="page">{service.name}</span></li>
+        </ol>
+      </nav>
+      <h1 id="svc-title" class="vt-service-title svc-title">{service.name}</h1>
+      <p class="lema svc-short">{service.short}</p>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Detalle del servicio">
+    <div class="container-site svc-body">
+      <div>
+        <p class="lede text-ink" data-reveal>{service.intro}</p>
+
+        <h2 class="h-section mt-[var(--space-2xl)] text-ink" data-reveal>Beneficios</h2>
+        <ul class="benefits">
+          {service.benefits.map((b) => <li data-reveal>{b}</li>)}
+        </ul>
+
+        <h2 class="h-section mt-[var(--space-2xl)] text-ink" data-reveal>Preguntas frecuentes</h2>
+        <div data-reveal><FaqAccordion items={service.faq} group={`faq-${service.slug}`} /></div>
+
+        {service.reviewPending && (
+          <p class="mt-[var(--space-xl)]"><span class="placeholder-tag">Contenido informativo, pendiente de revisión profesional</span></p>
+        )}
+      </div>
+
+      <div class="svc-side">
+      <aside aria-labelledby="cta-title" class="svc-aside on-night">
+        <p id="cta-title" class="h-title">Agenda tu cita de {service.waName.toLowerCase()}</p>
+        <p class="mt-[var(--space-sm)] text-on-night-2">Escríbenos por WhatsApp y coordinamos contigo el mejor horario.</p>
+        <a href={waLink(service.waName)} target="_blank" rel="noopener" class="btn btn-primary mt-[var(--space-lg)] w-full">
+          <Icon name="whatsapp" size={20} /> {site.contact.phoneDisplay}
+          <span class="sr-only">Escribir por WhatsApp (se abre en una pestaña nueva)</span>
+        </a>
+        <a href={`tel:${site.contact.phoneE164}`} class="btn btn-secondary mt-[var(--space-sm)] w-full">Llamar</a>
+        <p class="meta-night mt-[var(--space-lg)]">{site.address.reference}, Chacarilla, Surco.</p>
+      </aside>
+      {serviceFlyers.map((f) => (
+        <Picture src={f.src} alt={f.alt} formats={['avif', 'webp']} widths={[360, 720]} sizes="(min-width: 64rem) 360px, 100vw" loading="lazy" class="svc-flyer" />
+      ))}
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="otros-svc" class="section bg-paper-2">
+    <div class="container-site">
+      <h2 id="otros-svc" class="h-section text-ink">Otros tratamientos</h2>
+      <ul class="others">
+        {others.map((s) => (
+          <li>
+            <a href={withBase(`/servicios/${s.slug}`)} class="other-link">
+              <span class="h-title block text-ink" data-vt-service={s.slug}>{s.name}</span>
+              <span class="mt-[var(--space-2xs)] block text-muted">{s.short}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .svc-hero { background: linear-gradient(205deg, var(--color-night) 25%, var(--color-night-2) 70%, var(--color-night-3) 115%); }
+  .svc-hero-inner { padding-block: var(--space-xl) var(--space-2xl); }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); font-size: var(--text-sm); color: var(--color-on-night-2); }
+  .crumbs a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: color-mix(in oklab, var(--color-on-night) 35%, transparent); }
+  .crumbs a:hover { color: var(--color-on-night); }
+  .crumbs [aria-current] { font-weight: 600; color: var(--color-on-night); }
+  .svc-title { margin-top: var(--space-xl); width: fit-content; font-size: var(--text-display-s); font-weight: 700; letter-spacing: -0.035em; }
+  .svc-short { margin-top: var(--space-sm); font-size: 1.375rem; color: var(--color-on-night-2); }
+  .svc-body { display: grid; gap: var(--space-2xl) var(--gap-columns); }
+  .benefits { margin-top: var(--space-md); border-top: 1px solid var(--color-rule); }
+  .benefits li { padding: var(--space-md) 0 var(--space-md) var(--space-lg); border-bottom: 1px solid var(--color-rule); color: var(--color-ink); position: relative; }
+  .benefits li::before { content: ""; position: absolute; left: 0; top: 1.45em; width: 10px; height: 2px; background: var(--color-stroke); }
+  .svc-side { align-self: start; display: grid; gap: var(--space-lg); }
+  .svc-flyer { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-card); }
+  .svc-aside { padding: var(--space-xl); border-radius: var(--radius-card); }
+  .meta-night { font-size: var(--text-sm); color: var(--color-on-night-2); }
+  .others { margin-top: var(--space-xl); display: grid; gap: 0 var(--gap-columns); border-top: 2px solid var(--color-ink); }
+  .others li { border-bottom: 1px solid var(--color-rule); }
+  .other-link { display: block; padding-block: var(--space-lg); padding-inline: var(--space-xs); transition: background-color var(--dur-short) var(--ease-out); }
+  .other-link:hover { background: color-mix(in oklab, var(--color-ink) 5%, transparent); }
+  @media (min-width: 48rem) { .others { grid-template-columns: repeat(3, minmax(0, 1fr)); } .others li { border-bottom: 0; } }
+  @media (min-width: 64rem) { .svc-body { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: var(--space-3xl); } .svc-side { position: sticky; top: var(--space-3xl); } }
+</style>

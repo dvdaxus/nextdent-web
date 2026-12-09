@@ -1,0 +1,72 @@
+---
+import { Picture } from 'astro:assets';
+import { heroFlyer as fondo } from '../data/flyers';
+import { site } from '../data/site';
+import { waLink } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+import TrustStrip from './TrustStrip.astro';
+---
+<!-- Portada: la pieza de prótesis fija del cliente (1254 px, versión limpia), completa y sin capas de color.
+     Se alinea arriba para que el texto impreso de la pieza (parte inferior) quede fuera; el texto de la web
+     resalta solo con sombra. En móvil la foto va arriba y el texto debajo. -->
+<section id="portada" aria-labelledby="hero-title" class="hero on-night relative isolate overflow-clip">
+  <Picture
+    src={fondo}
+    formats={['avif', 'webp']}
+    widths={[768, 1254]}
+    sizes="100vw"
+    alt="Paciente sonriendo mientras la odontóloga compara el color de sus dientes con una guía de tonos para una prótesis."
+    loading="eager"
+    fetchpriority="high"
+    class="hero-bg"
+  />
+  <div class="container-site hero-grid">
+   <div class="hero-inner">
+    <div class="hero-copy">
+      <h1 id="hero-title" class="lema hero-title">{site.tagline}</h1>
+      <p class="hero-lede">Prevención, recuperación y rehabilitación dental en Chacarilla, Santiago de Surco.</p>
+      <div class="hero-actions">
+        <a href={waLink()} target="_blank" rel="noopener" class="btn btn-primary">
+          <Icon name="whatsapp" size={22} /> {site.contact.phoneDisplay}
+          <span class="sr-only">Agenda tu cita por WhatsApp (se abre en una pestaña nueva)</span>
+        </a>
+        <a href="#servicios" class="btn btn-secondary">Ver tratamientos</a>
+      </div>
+      <p class="hero-place"><Icon name="pin" size={18} /> {site.address.reference}</p>
+    </div>
+   </div>
+  </div>
+  <TrustStrip />
+</section>
+
+<style>
+  .hero { background: linear-gradient(205deg, var(--color-night) 18%, var(--color-night-2) 55%, var(--color-night-3) 100%); }
+  /* Móvil: la foto arriba, completa y sin capas encima. */
+  /* Móvil y tablet: la pieza completa, cuadrada, arriba del texto. */
+  .hero-bg { display: block; width: 100%; max-width: 40rem; height: auto; aspect-ratio: 1 / 1; object-fit: contain; margin-inline: auto; }
+  .hero-grid { position: relative; padding-block: var(--space-xl) var(--space-3xl); }
+  .hero-title { font-size: var(--text-display-s); line-height: 1.06; max-width: 15ch; color: var(--color-on-night); }
+  .hero-lede { margin-top: var(--space-lg); max-width: 36ch; font-size: var(--text-lead); color: var(--color-on-night-2); }
+  .hero-actions { margin-top: var(--space-xl); display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+  .hero-place { margin-top: var(--space-lg); display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); color: var(--color-on-night-2); }
+  .hero-place :global(svg) { color: var(--color-glow); }
+  .hero-inner { display: grid; }
+
+  /* Escritorio: foto a fondo completo, sin degradados encima. El texto va a la izquierda, sobre el cabello
+     y el fondo del consultorio (el rostro queda libre al centro-derecha) y resalta con sombra. */
+  @media (min-width: 80rem) {
+    .hero { min-height: calc(100svh - 72px); display: grid; grid-template-rows: 1fr auto; }
+    /* La pieza completa, sin recortes: cuadrada, de la altura de la portada hasta la franja de confianza
+       (158px), anclada a la derecha. Solo el borde izquierdo se funde con el marino. */
+    .hero-bg { position: absolute; top: 0; right: 0; z-index: -1; height: calc(100% - 158px); width: auto; max-width: none; aspect-ratio: 1 / 1; object-fit: contain;
+      mask-image: linear-gradient(to right, transparent, var(--color-ink) 12%); }
+    .hero-grid { padding-block: var(--space-2xl); display: grid; align-items: center; }
+    .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-columns); }
+    .hero-copy { grid-column: 1; }
+    .hero-title, .hero-lede, .hero-place { color: var(--color-on-night);
+      text-shadow: 0 0 2px var(--color-night), 0 1px 4px var(--color-night), 0 2px 14px color-mix(in oklab, var(--color-night) 90%, transparent), 0 0 36px color-mix(in oklab, var(--color-night) 85%, transparent), 0 0 64px color-mix(in oklab, var(--color-night) 70%, transparent); }
+    .hero-actions .btn-secondary { background: color-mix(in oklab, var(--color-night) 55%, transparent); }
+    .hero-title { font-size: clamp(2.75rem, 2.6vw + 1rem, 4.25rem); line-height: 1.04; letter-spacing: -0.01em; max-width: 15ch; }
+    .hero-lede { max-width: 30ch; font-weight: 500; }
+  }
+</style>

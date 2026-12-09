@@ -1,0 +1,67 @@
+---
+/**
+ * Logo Next Dent: vectorizado (potrace) desde assets/IMAGE-oRIGINAL1.png, sin redibujar.
+ * Las piezas del original (muela, "Next", "Dent", "Consultorio Dental") se usan tal cual;
+ * la versión horizontal solo las coloca lado a lado para el header.
+ * Colores del original: blanco y cian #00CAE0 sobre marino #0C2351.
+ * Sin atributos style (CSP estricta): todo el estilo vive en global.css.
+ */
+
+interface Props {
+  /** horizontal: muela + palabra (header, intro). stacked: composición original con subtítulo (footer). */
+  layout?: 'horizontal' | 'stacked';
+  /** Alto de la muela en px (horizontal) o alto total (stacked). */
+  height?: number;
+  /** Intro: añade la línea "Consultorio Dental" del original bajo la palabra. */
+  split?: boolean;
+  class?: string;
+}
+const { layout = 'horizontal', height = 40, split = false, class: className = '' } = Astro.props;
+const uid = `lg${Math.random().toString(36).slice(2, 8)}`;
+
+const letters = [0, 1, 2, 3];
+
+const TOOTH_VB = '97 1 167 187';
+const WORD_VB = '5 200 357 67';
+const toothW = Math.round((height * 167) / 187);
+const wordH = Math.round(height * 0.6);
+const wordW = Math.round((wordH * 357) / 67);
+// "Consultorio Dental" a la misma escala que la palabra (caja del trazado: 74.4–289 × 278.7–299.1).
+const SUB_VB = '72 276 220 26';
+const subH = Math.round((wordH * 26) / 67);
+const subW = Math.round((subH * 220) / 26);
+const stackedW = Math.round((height * 366) / 304);
+---
+{layout === 'horizontal' ? (
+  <span class:list={['logo', className]}>
+    <svg class="logo-tooth" viewBox={TOOTH_VB} width={toothW} height={height} aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id={`${uid}c`}><use href="#nd-tooth" /></clipPath>
+        <linearGradient id={`${uid}g`} x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" class="shine-stop-0" /><stop offset="0.5" class="shine-stop-1" /><stop offset="1" class="shine-stop-0" />
+        </linearGradient>
+      </defs>
+      <use class="tooth-fill" href="#nd-tooth" />
+      <g clip-path={`url(#${uid}c)`}>
+        <rect class="shine" x="40" y="0" width="70" height="190" fill={`url(#${uid}g)`} />
+      </g>
+    </svg>
+    <span class="logo-text">
+      <svg class="logo-word" viewBox={WORD_VB} width={wordW} height={wordH} role="img" aria-label="Next Dent">
+        <use class="next" href="#nd-next" />
+        <g class="dent">{letters.map((i) => <use href={`#nd-dent-${i}`} />)}</g>
+      </svg>
+      {split && (
+        <svg class="logo-sub" viewBox={SUB_VB} width={subW} height={subH} aria-hidden="true" focusable="false">
+          <use class="next" href="#nd-sub" />
+        </svg>
+      )}
+    </span>
+  </span>
+) : (
+  <svg class:list={['logo logo-stacked', className]} viewBox="0 0 366 304" width={stackedW} height={height} role="img" aria-label="Next Dent, consultorio dental">
+    <use class="tooth-fill" href="#nd-tooth" />
+    <use class="next" href="#nd-next" /><use class="next" href="#nd-sub" />
+    <g class="dent">{letters.map((i) => <use href={`#nd-dent-${i}`} />)}</g>
+  </svg>
+)}

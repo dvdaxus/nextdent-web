@@ -1,0 +1,54 @@
+---
+import { site } from '../data/site';
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.address.mapsQuery)}&output=embed&hl=es`;
+const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.mapsQuery)}`;
+---
+<section id="ubicacion" aria-labelledby="ubicacion-title" class="section bg-paper">
+  <div class="container-site">
+    <h2 id="ubicacion-title" class="h-section text-ink" data-reveal>Te esperamos en Chacarilla, Surco</h2>
+    <div class="loc-grid">
+      <div class="loc-map" data-reveal>
+        <iframe
+          src={mapSrc}
+          title="Mapa de Google con la ubicación de Next Dent en Av. Caminos del Inca 257, Santiago de Surco"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+
+      <div class="loc-info" data-reveal>
+        <div>
+          <h3 class="loc-h">Dirección</h3>
+          <p class="text-ink">{site.address.street}<br />{site.address.district}, {site.address.city}</p>
+          <p class="meta mt-[var(--space-xs)]">Referencia: {site.address.reference}</p>
+        </div>
+        <div>
+          <h3 class="loc-h">Horario</h3>
+          <dl class="loc-hours">
+            {site.hours.rows.map((r) => (
+              <div><dt>{r.days}</dt><dd>{r.time}</dd></div>
+            ))}
+          </dl>
+          {site.hours.pendiente && <p class="mt-[var(--space-sm)]"><span class="placeholder-tag">Horario por confirmar</span></p>}
+        </div>
+        <a href={mapsLink} target="_blank" rel="noopener" class="btn btn-secondary self-start">Cómo llegar <span class="sr-only">(Google Maps, se abre en una pestaña nueva)</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .loc-grid { margin-top: var(--space-2xl); display: grid; gap: var(--space-xl) var(--gap-columns); }
+  .loc-map { overflow: hidden; border-radius: var(--radius-card); background: var(--color-paper-2); border: 1px solid var(--color-rule); }
+  .loc-map:focus-within { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+  .loc-map iframe { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; border: 0; }
+  .loc-info { display: flex; flex-direction: column; gap: var(--space-xl); }
+  .loc-h { font-size: 1rem; font-weight: 700; color: var(--color-muted); margin-bottom: var(--space-xs); }
+  .loc-hours div { display: flex; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-xs); border-bottom: 1px solid var(--color-rule); }
+  .loc-hours dt { color: var(--color-muted); }
+  .loc-hours dd { font-weight: 700; color: var(--color-ink); }
+  @media (min-width: 64rem) {
+    .loc-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+    .loc-map iframe { aspect-ratio: auto; height: 100%; min-height: 26rem; }
+  }
+</style>

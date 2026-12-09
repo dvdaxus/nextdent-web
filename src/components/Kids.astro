@@ -1,0 +1,70 @@
+---
+import { withBase } from '../lib/url';
+import doctora from '../assets/img/doctora.png';
+import doctoraDepth from '../assets/img/doctora.depth.png';
+import { waLink } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+import DepthPhoto from './DepthPhoto.astro';
+const points = [
+  { t: 'Profilaxis infantil', d: 'Elimina la placa y las manchas, y previene caries y enfermedad de las encías.' },
+  { t: 'Hábitos para toda la vida', d: 'Enseñamos a cuidar sus dientes desde pequeños, con paciencia.' },
+  { t: 'Una visita sin miedo', d: 'Calidez y calma en cada cita, a su ritmo.' },
+];
+---
+<!-- Odontopediatría sin fotos de menores: la consulta real (con sus figuras de muelas) y la frase de la marca. -->
+<section id="odontopediatria" aria-labelledby="kids-title" class="kids">
+  <div class="container-site kids-grid">
+    <figure class="kids-figure" data-reveal>
+      <DepthPhoto
+        src={doctora}
+        depth={doctoraDepth}
+        alt="Odontóloga de Next Dent con mandil blanco, sonriendo en su escritorio junto a figuras decorativas de muelas."
+        widths={[360, 551]}
+        sizes="(min-width: 64rem) 551px, calc(100vw - 2rem)"
+        class="kids-photo"
+        imgClass="aspect-[551/444]"
+        strength={0.02}
+        focus={0.45}
+      />
+      <figcaption class="lema kids-quote">“Una experiencia positiva y divertida en cada visita.”</figcaption>
+    </figure>
+
+    <div>
+      <h2 id="kids-title" class="h-section text-ink" data-reveal>Los más pequeños, en buenas manos</h2>
+      <p class="lede mt-[var(--space-lg)]" data-reveal>Odontopediatría con la Dra. Laura Mejía: atención especializada para niñas y niños, para que cuidar sus dientes sea algo que disfruten.</p>
+      <ol class="kids-points">
+        {points.map((p, i) => (
+          <li data-reveal>
+            <span class="lema kids-num" aria-hidden="true">{i + 1}</span>
+            <span><strong class="block text-ink">{p.t}</strong><span class="text-muted">{p.d}</span></span>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-[var(--space-xl)] flex flex-wrap items-center gap-[var(--space-lg)]" data-reveal>
+        <a href={waLink('Odontopediatría')} target="_blank" rel="noopener" class="btn btn-primary">
+          <Icon name="whatsapp" size={20} /> Agenda su cita
+          <span class="sr-only">de odontopediatría por WhatsApp (se abre en una pestaña nueva)</span>
+        </a>
+        <a href={withBase('/servicios/odontopediatria')} class="link">Cómo es la consulta infantil</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .kids { background: var(--color-sand); padding-block: var(--section-gap-s); }
+  .kids-grid { display: grid; gap: var(--space-2xl) var(--gap-columns); align-items: center; }
+  .kids-figure { margin: 0; max-width: 551px; }
+  .kids-photo { border-radius: var(--radius-card); background: var(--color-paper-3); aspect-ratio: 551 / 444;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-ink) 8%, transparent), var(--shadow-card); }
+  .kids-quote { margin-top: var(--space-lg); padding-left: var(--space-lg); border-left: 2px solid var(--color-coral);
+    font-size: clamp(1.375rem, 1vw + 1rem, 1.75rem); line-height: 1.3; color: var(--color-ink); max-width: 26ch; }
+  .kids-points { margin-top: var(--space-xl); display: grid; gap: var(--space-sm); }
+  .kids-points li {
+    display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--space-sm); align-items: start;
+    padding: var(--space-md) var(--space-lg); border-radius: var(--radius-card);
+    background: var(--color-paper); border: 1px solid color-mix(in oklab, var(--color-coral) 35%, transparent);
+  }
+  .kids-num { font-size: 1.75rem; line-height: 1.1; color: var(--color-link); font-variant-numeric: tabular-nums; }
+  @media (min-width: 64rem) { .kids-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl) var(--space-3xl); } }
+</style>

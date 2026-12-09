@@ -1,0 +1,32 @@
+---
+/** Acordeón nativo <details name> (exclusivo, buscable con Ctrl+F, sin JS). */
+interface Props { items: readonly { q: string; a: string }[]; group: string }
+const { items, group } = Astro.props;
+---
+<div class="faq">
+  {items.map((it, i) => (
+    <details name={group} open={i === 0}>
+      <summary>
+        <span class="flex-1">{it.q}</span>
+        <svg class="faq-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </summary>
+      <div class="faq-a"><p>{it.a}</p></div>
+    </details>
+  ))}
+</div>
+
+<style>
+  .faq { margin-top: var(--space-md); border-top: 2px solid var(--color-ink); }
+  details { border-bottom: 1px solid var(--color-rule); }
+  summary {
+    display: flex; min-height: 60px; cursor: pointer; list-style: none; align-items: center; gap: var(--space-md);
+    padding: var(--space-md) var(--space-xs); font-weight: 700; color: var(--color-ink);
+    transition: background-color var(--dur-short) var(--ease-out);
+  }
+  summary:hover { background: color-mix(in oklab, var(--color-ink) 5%, transparent); }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline-offset: -2px; }
+  .faq-chevron { flex-shrink: 0; color: var(--color-link); transition: transform var(--dur-short) var(--ease-out); }
+  details[open] .faq-chevron { transform: rotate(180deg); }
+  .faq-a { padding: 0 var(--space-xs) var(--space-lg); color: var(--color-muted); }
+</style>

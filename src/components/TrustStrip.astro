@@ -1,0 +1,27 @@
+---
+import { site } from '../data/site';
+---
+<!-- Cuatro compromisos reales del consultorio (sus propias publicaciones), al pie de la portada. Sin iconos: el texto basta. -->
+<div class="trust" role="region" aria-labelledby="trust-title">
+  <h2 id="trust-title" class="sr-only">Por qué elegirnos</h2>
+  <div class="container-site">
+    <ul class="trust-list">
+      {site.trust.map((t) => (
+        <li data-reveal>
+          <h3 class="trust-title">{t.title}</h3>
+          <p class="trust-text">{t.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<style>
+  .trust { position: relative; background: color-mix(in oklab, var(--color-night) 82%, transparent); border-top: 1px solid color-mix(in oklab, var(--color-on-night) 14%, transparent); }
+  .trust-list { display: grid; gap: 0 var(--gap-columns); padding-block: var(--space-lg); }
+  .trust-list li { padding-block: var(--space-sm); }
+  .trust-title { font-size: 1rem; font-weight: 700; color: var(--color-on-night); letter-spacing: -0.01em; padding-top: var(--space-sm); border-top: 2px solid var(--color-glow); width: fit-content; }
+  .trust-text { margin-top: var(--space-2xs); font-size: 0.9375rem; color: var(--color-on-night-2); }
+  @media (min-width: 40rem) { .trust-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .trust-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

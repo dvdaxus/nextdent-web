@@ -1,0 +1,66 @@
+---
+import { withBase } from '../lib/url';
+import { site, services } from '../data/site';
+import { waLink } from '../lib/whatsapp';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+---
+<footer class="on-night site-footer">
+  <div class="container-site footer-grid">
+    <div class="footer-brand">
+      <Logo layout="stacked" height={120} />
+      <p class="lema footer-lema">“{site.tagline}”</p>
+    </div>
+
+    <nav aria-labelledby="f-servicios">
+      <h2 id="f-servicios" class="footer-h">Servicios</h2>
+      <ul class="footer-list">
+        {services.map((s) => <li><a href={withBase(`/servicios/${s.slug}`)} class="footer-link">{s.name}</a></li>)}
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="footer-h">Horario</h2>
+      <dl class="footer-list">
+        {site.hours.rows.map((r) => <div><dt class="font-semibold text-on-night">{r.days}</dt><dd>{r.time}</dd></div>)}
+      </dl>
+      {site.hours.pendiente && <p class="meta-night mt-[var(--space-sm)]">Horario por confirmar.</p>}
+    </div>
+
+    <div>
+      <h2 class="footer-h">Contacto</h2>
+      <address class="footer-list not-italic">
+        <a href={waLink()} target="_blank" rel="noopener" class="footer-contact"><Icon name="whatsapp" size={20} /> {site.contact.phoneDisplay}<span class="sr-only"> por WhatsApp (se abre en una pestaña nueva)</span></a>
+        <a href={`mailto:${site.contact.email}`} class="footer-contact"><Icon name="mail" size={20} /> <span class="footer-mail">{site.contact.email}</span></a>
+        <p class="footer-contact"><Icon name="pin" size={20} /> <span>{site.address.street}<br />{site.address.district}, {site.address.city}</span></p>
+        <a href={site.social.facebook} target="_blank" rel="noopener" class="footer-contact"><Icon name="facebook" size={20} /> Facebook<span class="sr-only"> (se abre en una pestaña nueva)</span></a>
+      </address>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container-site footer-bottom-row">
+      <p>© {year} {site.name}</p>
+      <p>Aviso legal y política de privacidad: próximamente.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { color: var(--color-on-night-2); }
+  .footer-grid { display: grid; gap: var(--space-2xl) var(--gap-columns); padding-block: var(--space-2xl); }
+  .footer-lema { margin-top: var(--space-lg); max-width: 22ch; font-size: 1.25rem; line-height: 1.35; color: var(--color-on-night); }
+  .footer-h { margin-bottom: var(--space-md); font-size: 1rem; font-weight: 700; color: var(--color-glow); letter-spacing: 0; }
+  .footer-list { display: grid; gap: var(--space-sm); }
+  .footer-link, .footer-contact { color: var(--color-on-night-2); text-decoration: none; transition: color var(--dur-micro) var(--ease-out); }
+  .footer-link:hover, a.footer-contact:hover { color: var(--color-on-night); text-decoration: underline; text-underline-offset: 0.2em; }
+  .footer-contact { display: flex; align-items: flex-start; gap: var(--space-sm); min-height: 24px; }
+  .footer-contact :global(svg) { flex-shrink: 0; margin-top: 2px; color: var(--color-glow); }
+  .footer-mail { white-space: nowrap; }
+  .meta-night { font-size: var(--text-sm); color: var(--color-on-night-2); }
+  .footer-bottom { border-top: 1px solid color-mix(in oklab, var(--color-on-night) 12%, transparent); }
+  .footer-bottom-row { display: flex; flex-direction: column; gap: var(--space-xs); padding-block: var(--space-lg) var(--space-3xl); font-size: var(--text-sm); }
+  @media (min-width: 48rem) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .footer-bottom-row { flex-direction: row; justify-content: space-between; padding-bottom: var(--space-lg); } }
+  @media (min-width: 64rem) { .footer-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.3fr); } }
+</style>

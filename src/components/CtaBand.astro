@@ -1,0 +1,50 @@
+---
+import { site } from '../data/site';
+import { waLink } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+const steps = [
+  { title: 'Escríbenos por WhatsApp', text: 'Cuéntanos qué tratamiento te interesa.' },
+  { title: 'Coordinamos tu cita', text: 'Elegimos contigo el día y la hora.' },
+  { title: 'Te esperamos', text: `${site.address.reference}, Chacarilla.` },
+];
+---
+<!-- Cierre: el mismo degradado del flyer y la píldora cian con el número, como en su arte. -->
+<section aria-labelledby="cierre-title" class="cierre on-night">
+  <div class="container-site cierre-grid">
+    <div>
+      <h2 id="cierre-title" class="h-section" data-reveal>Tu cita, en tres pasos</h2>
+      <p class="lede mt-[var(--space-lg)]" data-reveal>Sin formularios ni esperas: todo se coordina por WhatsApp.</p>
+      <div class="mt-[var(--space-xl)] flex flex-wrap gap-[var(--space-sm)]" data-reveal>
+        <a href={waLink()} target="_blank" rel="noopener" class="btn btn-primary">
+          <Icon name="whatsapp" size={22} /> {site.contact.phoneDisplay}
+          <span class="sr-only">Agenda tu cita por WhatsApp (se abre en una pestaña nueva)</span>
+        </a>
+        <a href={`tel:${site.contact.phoneE164}`} class="btn btn-secondary">Llamar</a>
+      </div>
+    </div>
+    <ol class="cierre-steps">
+      {steps.map((s, i) => (
+        <li data-reveal>
+          <span class="lema cierre-num" aria-hidden="true">{i + 1}</span>
+          <div>
+            <h3 class="h-title"><span class="sr-only">Paso {i + 1}: </span>{s.title}</h3>
+            <p class="mt-[var(--space-2xs)] text-on-night-2">{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .cierre { padding-block: var(--section-gap-s); background: radial-gradient(ellipse 50% 70% at 0% 100%, color-mix(in oklab, var(--color-stroke) 55%, var(--color-night-3)) 0%, transparent 70%), linear-gradient(25deg, var(--color-night-3) -10%, var(--color-night-2) 40%, var(--color-night) 85%); }
+  .cierre-grid { display: grid; gap: var(--space-2xl) var(--gap-columns); align-items: center; }
+  .cierre-steps li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: var(--space-md); padding-block: var(--space-lg); border-top: 1px solid color-mix(in oklab, var(--color-on-night) 18%, transparent); }
+  .cierre-steps li:last-child { border-bottom: 1px solid color-mix(in oklab, var(--color-on-night) 18%, transparent); }
+  .cierre-num { font-variant-numeric: tabular-nums; font-size: 2.75rem; line-height: 1; color: var(--color-glow); }
+  @media (min-width: 64rem) {
+    .cierre-grid { gap: var(--space-2xl); }
+    .cierre-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); }
+    .cierre-steps li, .cierre-steps li:last-child { border-bottom: 0; }
+  }
+</style>

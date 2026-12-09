@@ -1,0 +1,16 @@
+---
+/** Trazados del logo original (vectorizado desde assets/IMAGE-oRIGINAL1.png), definidos una vez por página. */
+import P from '../lib/logo-paths.json';
+const sub = (d: string) => d.split(/(?=M)/).map((s) => s.trim()).filter(Boolean);
+const x0 = (s: string) => Number(s.match(/-?\d+(\.\d+)?/)?.[0] ?? 0);
+const cuts = [195, 238, 280, 322, 999];
+const letters = cuts.slice(0, -1).map((c, i) => sub(P.lockup.dent).filter((s) => x0(s) >= c && x0(s) < cuts[i + 1]).join(' '));
+---
+<svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="nd-tooth" d={P.lockup.tooth} fill-rule="evenodd" />
+    <path id="nd-next" d={P.lockup.next} fill-rule="evenodd" />
+    <path id="nd-sub" d={P.lockup.sub} fill-rule="evenodd" />
+    {letters.map((d, i) => <path id={`nd-dent-${i}`} d={d} fill-rule="evenodd" />)}
+  </defs>
+</svg>

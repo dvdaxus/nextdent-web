@@ -1,0 +1,110 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import sillon from '../assets/img/profesional-sillon.png';
+import sala from '../assets/img/sala.png';
+import Icon from './Icon.astro';
+
+const photos = [
+  { src: sillon, alt: 'Profesional de Next Dent con uniforme negro y gorro estampado, sonriendo junto al sillón dental del consultorio.', caption: 'Nuestro equipo, en la sala de atención' },
+  { src: sala, alt: 'Sala de atención de Next Dent: sillón dental, lámpara, escritorio y un cuadro de playa en la pared gris.', caption: 'La sala de atención' },
+];
+// Versión grande para el lightbox (a tamaño real, sin ampliar).
+const large = await Promise.all(photos.map((p) => getImage({ src: p.src, format: 'webp', width: p.src.width })));
+---
+<section id="consultorio" aria-labelledby="consultorio-title" class="section bg-paper">
+  <div class="container-site gallery-layout">
+   <div class="gallery-head">
+    <h2 id="consultorio-title" class="h-section text-ink" data-reveal>Un espacio limpio, luminoso y acogedor</h2>
+    <p class="lede mt-[var(--space-lg)]" data-reveal>En el C.C. Caminos del Inca, en Chacarilla. Toca una foto para verla en grande.</p>
+    <p class="meta mt-[var(--space-lg)]" data-reveal>Más fotos del consultorio, en alta resolución, próximamente.</p>
+   </div>
+    <ul class="gallery-grid">
+      {photos.map((p, i) => (
+        <li data-reveal>
+          <button type="button" class="gallery-item" data-lightbox-index={i} data-full={large[i].src} data-alt={p.alt} data-caption={p.caption} aria-haspopup="dialog">
+            <Picture formats={['avif', 'webp']} src={p.src} alt={p.alt} widths={[320, 480]} sizes="(min-width: 64rem) 330px, calc(100vw - 2rem)" class="gallery-photo aspect-square w-full object-cover" />
+            <span class="sr-only">Ver foto en grande</span>
+          </button>
+          <p class="gallery-caption">{p.caption}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <dialog id="lightbox" class="lightbox" aria-label="Galería del consultorio" closedby="any">
+    <div data-lb-backdrop class="lb-wrap">
+      <figure class="lb-figure">
+        <img id="lb-img" src="" alt="" class="lb-img" />
+        <figcaption id="lb-caption" class="lb-caption" aria-live="polite"></figcaption>
+      </figure>
+      <div class="lb-controls">
+        <button type="button" data-lb="prev" class="lb-btn"><Icon name="chevron-left" size={24} /><span class="sr-only">Foto anterior</span></button>
+        <button type="button" data-lb="close" class="lb-btn" autofocus><Icon name="close" size={24} /><span class="sr-only">Cerrar galería</span></button>
+        <button type="button" data-lb="next" class="lb-btn"><Icon name="chevron-right" size={24} /><span class="sr-only">Foto siguiente</span></button>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<style>
+  /* Título a la izquierda (como antes); a la derecha las dos fotos iguales, cuadradas y alineadas arriba. */
+  .gallery-layout { display: grid; gap: var(--space-2xl) var(--gap-columns); align-items: center; }
+  @media (min-width: 64rem) { .gallery-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--space-2xl) var(--space-3xl); } }
+  .gallery-grid { display: grid; gap: var(--space-xl) var(--gap-columns); }
+  @media (min-width: 48rem) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+  .gallery-item { display: block; width: 100%; padding: 0; border: 0; background: var(--color-paper-2); border-radius: var(--radius-card); overflow: hidden; cursor: zoom-in; }
+  .gallery-item :global(img) { transition: transform var(--dur-long) var(--ease-out); }
+  .gallery-item:hover :global(img) { transform: scale(1.02); }
+  .gallery-item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+  .gallery-caption { margin-top: var(--space-sm); font-weight: 700; color: var(--color-ink); }
+  .lightbox { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; }
+  .lightbox::backdrop { background: color-mix(in oklab, var(--color-night) 94%, transparent); }
+  .lightbox :focus-visible { outline-color: var(--color-focus-night); }
+  .lb-wrap { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-md); padding: var(--space-md); }
+  .lb-figure { margin: 0; display: flex; max-height: 100%; flex-direction: column; align-items: center; }
+  .lb-img { max-height: 75dvh; width: auto; max-width: 100%; border-radius: var(--radius-card); object-fit: contain; }
+  .lb-caption { margin-top: var(--space-md); font-weight: 600; color: var(--color-on-night); }
+  .lb-controls { display: flex; gap: var(--space-sm); }
+  .lb-btn {
+    display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: var(--radius-pill);
+    background: color-mix(in oklab, var(--color-on-night) 12%, transparent); color: var(--color-on-night);
+    transition: background-color var(--dur-short) var(--ease-out);
+  }
+  .lb-btn:hover { background: color-mix(in oklab, var(--color-on-night) 24%, transparent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox, .lightbox::backdrop { transition: opacity var(--dur-short) var(--ease-out), overlay var(--dur-short) allow-discrete, display var(--dur-short) allow-discrete; }
+    .lightbox:not([open]), .lightbox:not([open])::backdrop { opacity: 0; }
+    @starting-style { .lightbox[open], .lightbox[open]::backdrop { opacity: 0; } }
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const img = document.getElementById('lb-img') as HTMLImageElement | null;
+  const caption = document.getElementById('lb-caption');
+  const items = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lightbox-index]'));
+  if (dialog && img && caption && items.length) {
+    let current = 0;
+    const show = (i: number) => {
+      current = (i + items.length) % items.length;
+      const el = items[current];
+      img.src = el.dataset.full ?? '';
+      img.alt = el.dataset.alt ?? '';
+      caption.textContent = `${el.dataset.caption}, foto ${current + 1} de ${items.length}`;
+    };
+    items.forEach((el, i) => el.addEventListener('click', () => { show(i); dialog.showModal(); }));
+    dialog.querySelector('[data-lb="prev"]')?.addEventListener('click', () => show(current - 1));
+    dialog.querySelector('[data-lb="next"]')?.addEventListener('click', () => show(current + 1));
+    dialog.querySelector('[data-lb="close"]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+    // Respaldo de cierre con clic fuera para navegadores sin `closedby`.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || (e.target as HTMLElement).hasAttribute('data-lb-backdrop')) dialog.close();
+    });
+    // Al cerrar, el foco vuelve a la miniatura que abrió la galería.
+    dialog.addEventListener('close', () => items[current]?.focus());
+  }
+</script>

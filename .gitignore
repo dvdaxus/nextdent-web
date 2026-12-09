@@ -1,0 +1,16 @@
+# Dependencias y build
+node_modules/
+dist/
+.astro/
+.vercel/
+.env
+
+# Solo código: fuera la documentación y el material de trabajo
+*.md
+/referencia/
+/assets/
+/.hallmark/
+/vercel.json
+
+# Imágenes del cliente que no usa la web (incluye fotos con menores)
+src/assets/img/Imagen pegada*.png

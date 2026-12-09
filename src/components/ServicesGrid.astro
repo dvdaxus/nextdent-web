@@ -1,0 +1,111 @@
+---
+import { withBase } from '../lib/url';
+import { services, otherTreatments } from '../data/site';
+import Icon from './Icon.astro';
+import { Picture } from 'astro:assets';
+import { flyers } from '../data/flyers';
+---
+<section id="servicios" aria-labelledby="servicios-title" class="svc">
+  <div class="container-site svc-grid">
+    <div class="svc-head" data-reveal>
+      <h2 id="servicios-title" class="h-section">Todo el cuidado que tu sonrisa necesita</h2>
+      <p class="lede">De la prevención a la rehabilitación, con un plan pensado para ti.</p>
+    </div>
+
+    {services.map((s) => (
+      <article class="svc-card plaque" data-reveal>
+        <div class="plaque-face">
+          <h3 class="svc-name">
+            <a href={withBase(`/servicios/${s.slug}`)} class="svc-link"><span class="inline-block" data-vt-service={s.slug}>{s.name}</span></a>
+          </h3>
+          <p class="svc-short">{s.short}</p>
+          <span class="svc-go" aria-hidden="true"><Icon name="arrow-right" size={18} /></span>
+        </div>
+        <span class="rivets" aria-hidden="true"></span>
+      </article>
+    ))}
+    <div class="svc-more plaque" data-reveal>
+      <div class="plaque-face">
+        <h3 class="svc-name svc-name-sm">También realizamos</h3>
+        <p class="svc-short">{otherTreatments.map((t, i) => (i ? t.toLowerCase() : t)).join(', ')}.</p>
+      </div>
+      <span class="rivets" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="container-site">
+    <h3 class="svc-flyers-title" data-reveal>Nuestras campañas</h3>
+    <ul class="svc-flyers">
+      {flyers.map((f) => (
+        <li data-reveal><Picture src={f.src} alt={f.alt} formats={['avif', 'webp']} widths={[420, 820]} sizes="(min-width: 80rem) 410px, (min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 100vw" loading="lazy" class="svc-flyer" /></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Fondo claro con dos halos suaves (cian y marino de la marca) para que el vidrio blanco tenga algo detrás. */
+  .svc { position: relative; isolation: isolate; overflow: clip; padding-block: var(--section-gap-s);
+    background:
+      radial-gradient(ellipse 40% 50% at 8% 85%, color-mix(in oklab, var(--color-accent) 22%, transparent), transparent 70%),
+      radial-gradient(ellipse 35% 45% at 95% 15%, color-mix(in oklab, var(--color-accent) 12%, transparent), transparent 70%),
+      var(--color-paper-2); }
+  .svc-grid { display: grid; gap: var(--space-md); }
+  .svc-head { grid-column: 1 / -1; display: grid; gap: var(--space-md) var(--gap-columns); align-items: end; padding-bottom: var(--space-xl); }
+  .svc-head .h-section { color: var(--color-ink); }
+
+  /* Placas: marco dorado metálico con bisel (luz arriba a la izquierda), remaches en las esquinas y una
+     cara hundida en el marino de la marca con brillo superior. Plantilla del cliente, en colores Next Dent. */
+  .plaque {
+    position: relative; padding: 8px; border-radius: 18px;
+    background: linear-gradient(135deg, var(--color-gold-deep) 0%, var(--color-gold) 16%, var(--color-gold-light) 34%, var(--color-gold-shine) 48%, var(--color-gold-light) 60%, var(--color-gold) 78%, var(--color-gold-deep) 100%);
+    box-shadow:
+      inset 0 2px 3px color-mix(in oklab, var(--color-gold-shine) 85%, transparent),
+      inset 0 -3px 6px color-mix(in oklab, var(--color-gold-deep) 85%, transparent),
+      0 16px 32px -14px color-mix(in oklab, var(--color-night) 55%, transparent),
+      0 2px 4px color-mix(in oklab, var(--color-night) 25%, transparent);
+    transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+  }
+  /* Destello especular del marco. */
+  .plaque::before { content: ""; position: absolute; top: 2px; left: 12%; width: 34%; height: 2px; border-radius: 2px; z-index: 2;
+    background: linear-gradient(90deg, transparent, var(--color-gold-shine) 45%, transparent); pointer-events: none; }
+  .plaque-face {
+    position: relative; overflow: hidden; height: 100%; min-height: 10rem;
+    display: flex; flex-direction: column; gap: var(--space-xs);
+    padding: var(--space-lg); border-radius: 12px;
+    background:
+      linear-gradient(180deg, color-mix(in oklab, var(--color-on-night) 14%, transparent), transparent 55%),
+      radial-gradient(ellipse 80% 85% at 50% 25%, var(--color-night-3) 0%, var(--color-night-2) 40%, var(--color-night) 85%);
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--color-night) 60%, transparent), inset 0 4px 14px color-mix(in oklab, var(--color-night) 55%, transparent);
+  }
+  /* Cuatro remaches esféricos dorados. */
+  .rivets { position: absolute; inset: 4px; pointer-events: none; z-index: 2;
+    --r: radial-gradient(circle at 35% 30%, var(--color-gold-shine) 0%, var(--color-gold-light) 25%, var(--color-gold) 55%, var(--color-gold-deep) 90%, transparent 100%);
+    background: var(--r) top left / 9px 9px no-repeat, var(--r) top right / 9px 9px no-repeat, var(--r) bottom left / 9px 9px no-repeat, var(--r) bottom right / 9px 9px no-repeat; }
+
+  .svc-name { font-size: var(--text-title); font-weight: 700; letter-spacing: -0.02em; color: var(--color-on-night); }
+  .svc-name-sm { font-size: 1.0625rem; color: var(--color-gold-light); }
+  /* Toda la cara de la placa es el enlace. */
+  .svc-link::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+  .svc-link:focus-visible { outline: none; }
+  .svc-link:focus-visible::after { outline: 2px solid var(--color-focus); outline-offset: -4px; }
+  .svc-short { color: var(--color-on-night-2); font-size: 0.9375rem; }
+  .svc-go { margin-top: auto; align-self: flex-end; color: var(--color-gold-light); transition: transform var(--dur-short) var(--ease-out); }
+  .svc-card:has(.svc-link:hover), .svc-card:has(.svc-link:focus-visible) {
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 2px 3px color-mix(in oklab, var(--color-gold-shine) 85%, transparent),
+      inset 0 -3px 6px color-mix(in oklab, var(--color-gold-deep) 85%, transparent),
+      0 22px 40px -14px color-mix(in oklab, var(--color-night) 65%, transparent),
+      0 0 22px color-mix(in oklab, var(--color-gold-light) 30%, transparent);
+  }
+  .svc-card:has(.svc-link:hover) .svc-go { transform: translateX(4px); }
+  .svc-card:has(.svc-link:active) { transform: translateY(-1px); }
+
+  .svc-flyers-title { margin-top: var(--space-2xl); font-size: var(--text-title); font-weight: 700; color: var(--color-ink); }
+  .svc-flyers { margin-top: var(--space-md); display: grid; gap: var(--space-md); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .svc-flyer { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-card); }
+  @media (min-width: 64rem) { .svc-flyers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); } }
+  @media (min-width: 40rem) { .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .svc-grid { gap: var(--space-lg); } .svc-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+  @media (min-width: 80rem) { .svc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

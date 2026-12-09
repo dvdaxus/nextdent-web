@@ -1,0 +1,155 @@
+---
+import { withBase } from '../lib/url';
+import { site } from '../data/site';
+import { waLink } from '../lib/whatsapp';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+const onService = Astro.url.pathname.startsWith(withBase('/servicios/'));
+---
+<header class="site-header on-night sticky top-0 z-[300]">
+  <div class="container-site header-bar">
+    <a href={withBase('/')} class="logo-link rounded-[var(--radius-card)]" aria-label="Next Dent, ir al inicio">
+      <Logo height={40} />
+    </a>
+
+    <nav aria-label="Principal" class="header-nav hidden lg:block">
+      <ul class="flex items-center gap-[var(--space-2xs)]">
+        {site.nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={onService && item.href === withBase('/#servicios') ? 'page' : undefined} class="nav-link inline-flex min-h-11 items-center rounded-[var(--radius-pill)] px-[var(--space-md)] text-[0.9375rem] font-semibold">
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-cta flex items-center gap-[var(--space-xs)]">
+      <a href={waLink()} class="btn btn-primary hidden sm:inline-flex" target="_blank" rel="noopener">
+        <Icon name="whatsapp" size={20} /> Agendar cita
+        <span class="sr-only">por WhatsApp (se abre en una pestaña nueva)</span>
+      </a>
+      <button
+        type="button"
+        id="menu-open"
+        class="menu-btn inline-flex size-12 items-center justify-center rounded-[var(--radius-pill)] lg:hidden"
+        aria-controls="menu-movil"
+        aria-expanded="false"
+        aria-haspopup="dialog"
+      >
+        <Icon name="menu" size={26} />
+        <span class="sr-only">Abrir menú</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="menu-movil" aria-label="Menú principal" class="mobile-menu on-night">
+  <div class="flex h-full flex-col">
+    <div class="menu-head flex h-[72px] items-center justify-between px-[var(--gutter)]">
+      <Logo height={36} />
+      <button type="button" data-menu-close autofocus class="menu-btn inline-flex size-12 items-center justify-center rounded-[var(--radius-pill)]">
+        <Icon name="close" size={26} />
+        <span class="sr-only">Cerrar menú</span>
+      </button>
+    </div>
+    <nav aria-label="Principal (móvil)" class="flex-1 overflow-y-auto px-[var(--space-sm)] py-[var(--space-md)]">
+      <ul>
+        {site.nav.map((item) => (
+          <li>
+            <a href={item.href} data-menu-link class="nav-link flex min-h-14 items-center justify-between rounded-[var(--radius-card)] px-[var(--space-md)] text-xl font-bold">
+              {item.label}
+              <Icon name="chevron-right" size={20} class="text-glow" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="menu-foot grid gap-[var(--space-sm)] p-[var(--space-lg)]">
+      <a href={waLink()} class="btn btn-primary w-full" target="_blank" rel="noopener">
+        <Icon name="whatsapp" size={20} /> Agenda tu cita
+      </a>
+      <a href={`tel:${site.contact.phoneE164}`} class="btn btn-secondary w-full">
+        <Icon name="phone" size={20} /> Llamar al {site.contact.phoneDisplay}
+      </a>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .mobile-menu {
+    margin: 0 0 0 auto;
+    height: 100dvh;
+    max-height: none;
+    width: min(23rem, 88vw);
+    max-width: none;
+    padding: 0;
+    border: 0;
+    box-shadow: var(--shadow-card);
+  }
+  .mobile-menu::backdrop {
+    background: color-mix(in oklab, var(--color-night) 55%, transparent);
+  }
+  /* Tres zonas: logo a la izquierda, navegación centrada en el contenedor (no desplazada por el ancho
+     del logo o del botón) y la cita a la derecha. */
+  .header-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-md); height: 72px; }
+  .header-bar > .logo-link { justify-self: start; }
+  .header-nav { grid-column: 2; }
+  .header-cta { grid-column: 3; justify-self: end; }
+  .nav-link, .menu-btn { transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+  .nav-link, .menu-btn { color: var(--color-on-night-2); }
+  .nav-link:hover, .menu-btn:hover { background: color-mix(in oklab, var(--color-on-night) 9%, transparent); color: var(--color-on-night); }
+  .nav-link:active, .menu-btn:active { background: color-mix(in oklab, var(--color-on-night) 15%, transparent); }
+  .nav-link[aria-current="page"] { color: var(--color-on-night); box-shadow: inset 0 -2px 0 var(--color-glow); }
+  .menu-head, .menu-foot { border-color: color-mix(in oklab, var(--color-on-night) 14%, transparent); }
+  .menu-head { border-bottom-width: 1px; }
+  .menu-foot { border-top-width: 1px; }
+  .logo-link { display: inline-flex; padding: var(--space-2xs); margin: calc(var(--space-2xs) * -1); }
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu,
+    .mobile-menu::backdrop {
+      transition:
+        translate var(--dur-short) var(--ease-out),
+        opacity var(--dur-short) var(--ease-out),
+        overlay 250ms allow-discrete,
+        display 250ms allow-discrete;
+    }
+    .mobile-menu:not([open]) { translate: 100% 0; }
+    .mobile-menu:not([open])::backdrop { opacity: 0; }
+    @starting-style {
+      .mobile-menu[open] { translate: 100% 0; }
+      .mobile-menu[open]::backdrop { opacity: 0; }
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('menu-movil') as HTMLDialogElement | null;
+  const openBtn = document.getElementById('menu-open');
+  if (dialog && openBtn) {
+    const close = () => dialog.close();
+    openBtn.addEventListener('click', () => {
+      dialog.showModal();
+      openBtn.setAttribute('aria-expanded', 'true');
+    });
+    dialog.addEventListener('close', () => openBtn.setAttribute('aria-expanded', 'false'));
+    // Clic en el fondo oscuro (fuera del panel) cierra el menú.
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); });
+    dialog.querySelector('[data-menu-close]')?.addEventListener('click', close);
+    dialog.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', close));
+    matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) close(); });
+  }
+
+  // Al bajar solo aparece una línea inferior; el logo completo se mantiene siempre.
+  document.documentElement.classList.add('js');
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (header) {
+    let ticking = false;
+    const update = () => {
+      header.toggleAttribute('data-compact', scrollY > 120);
+      ticking = false;
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+</script>
